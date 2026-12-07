@@ -22,7 +22,7 @@
 
 ![TraceCore 5G Operational Forensic Overview (1920x1080)](docs/screenshots/01_overview_1920x1080.png)
 
-> **Design Language — Spatial Brutalist Signal Intelligence:** Combines frosted-glass spatial panels, neo-brutalist typography & asymmetric grids, a permanent `48px` left navigation rail with a three-dot (`•••`) expandable drawer, an interactive 5G RAN/Core/DFIR SVG topology, and offline Apache ECharts visualizations.
+> **Design Language - Spatial Brutalist Signal Intelligence:** Combines frosted-glass spatial panels, neo-brutalist typography & asymmetric grids, a permanent `48px` left navigation rail with a three-dot (`•••`) expandable drawer, an interactive 5G RAN/Core/DFIR SVG topology, and offline Apache ECharts visualizations.
 
 ---
 
@@ -116,7 +116,7 @@ sequenceDiagram
 </details>
 
 ```mermaid
-pie title Sample 5G Lab Capture — Findings by Severity (12 Total)
+pie title Sample 5G Lab Capture - Findings by Severity (12 Total)
     "High" : 3
     "Medium" : 7
     "Low" : 2
@@ -177,4 +177,4 @@ Open5GS and UERANSIM configuration templates, Ubuntu/WSL2 installation scripts, 
 
 ## License & Open-Source Status
 
-This project is released as **Open-Source Software** under the **MIT License** — free to use, inspect, and extend for academic research, defensive cybersecurity, and portfolio demonstration.
+This project is released as **Open-Source Software** under the **MIT License** - free to use, inspect, and extend for academic research, defensive cybersecurity, and portfolio demonstration.
