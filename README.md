@@ -10,7 +10,7 @@
 [![Tests](https://img.shields.io/badge/Pytest-27%20Passed-10B981?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-C8FF32?style=for-the-badge)](#license--open-source-status)
 
-**A deterministic, explainable network-forensics and suspicious-activity detection platform for 5G-oriented lab environments — built without AI/ML black boxes.**
+**A deterministic, explainable network-forensics and suspicious-activity detection platform for 5G-oriented lab environments - built without AI/ML black boxes.**
 
 [Live UI Preview](#interface-preview) · [System Architecture](#system-architecture) · [Detection Rules](#detection-rules-10-deterministic-heuristics) · [Quick Start](#quick-start) · [Open5GS / UERANSIM Lab](#open5gs--ueransim-lab-integration)
 
