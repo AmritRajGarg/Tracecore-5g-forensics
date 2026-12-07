@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceCore 5G — 5G Signal Intelligence &amp; Digital Forensics</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script src="/assets/vendor/echarts.min.js"></script>
+</head>
+<body>
+  <div class="spatial-backdrop" aria-hidden="true"></div>
+
+  <!-- PERMANENT TOP SPATIAL HEADER (Visible even when sidebar is collapsed) -->
+  <header class="tc-header" role="banner">
+    <div class="tc-brand-lockup">
+      <div class="tc-logo-wrap" title="TraceCore 5G Signal Intelligence">
+        <!-- Original TraceCore 5G SVG Logo: Orbital Wave + Hex-Aperture + 3-Node Trace Path (No generic shield) -->
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TraceCore 5G Emblem">
+          <path d="M18 3L31 10.5V25.5L18 33L5 25.5V10.5L18 3Z" stroke="#22D3EE" stroke-width="1.7" />
+          <path d="M9.5 14C12.2 10.2 17.5 9.2 21.8 11.4" stroke="#B794F4" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M26.5 22C23.8 25.8 18.5 26.8 14.2 24.6" stroke="#22D3EE" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M10 20L15.5 14.5L20.5 21.5L26 15.5" stroke="#C8FF32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="10" cy="20" r="2.2" fill="#22D3EE" />
+          <circle cx="18" cy="18" r="2.1" fill="#F3F6FC" />
+          <circle cx="26" cy="15.5" r="2.2" fill="#C8FF32" />
+        </svg>
+      </div>
+      <div class="tc-brand-text">
+        <div class="tc-brand-title">
+          TRACECORE 5G
+          <span class="tc-brand-tag">DFIR v2.4</span>
+        </div>
+        <div class="tc-brand-desc">5G Signal Intelligence &amp; Digital Forensics</div>
+      </div>
+    </div>
+
+    <div class="tc-header-status">
+      <span id="hdr-tshark-pill" class="tc-status-pill is-live">
+        <span class="tc-pulse-dot"></span>
+        <span id="hdr-tshark-text">TSHARK READY</span>
+      </span>
+      <span id="hdr-provenance-pill" class="tc-status-pill is-provenance">SYNTHETIC 5G LAB CAPTURE</span>
+      <span id="hdr-case-pill" class="tc-status-pill is-case">CASE-5G-001</span>
+    </div>
+
+    <div class="tc-header-actions">
+      <button id="btn-open-search" class="tc-btn tc-btn-sm" type="button" title="Search across all forensic artifacts">
+        <span>Search</span>
+        <span class="tc-kbd">/</span>
+      </button>
+      <button id="btn-quick-ingest" class="tc-btn tc-btn-cyan tc-btn-sm" type="button">Ingest Evidence</button>
+      <button id="btn-quick-export" class="tc-btn tc-btn-primary tc-btn-sm" type="button">Compile Dossier</button>
+    </div>
+  </header>
+
+  <!-- PERMANENT 48px EXTREME-LEFT NAVIGATION RAIL (Always visible, anchored, never draggable) -->
+  <aside class="tc-rail" aria-label="Primary Navigation Rail">
+    <button
+      id="tc-drawer-toggle"
+      class="tc-three-dot-btn"
+      type="button"
+      aria-expanded="false"
+      aria-controls="tc-drawer"
+      aria-label="Toggle Navigation Drawer"
+      data-tooltip="Expand Navigation Menu (•••)"
+    >
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </button>
+
+    <div class="tc-rail-divider"></div>
+
+    <nav class="tc-rail-nav">
+      <button class="tc-rail-item is-active" data-view="overview" data-tooltip="01 // Signal Overview" aria-label="Signal Overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect x="3" y="3" width="8" height="8" rx="1.5" />
+          <rect x="13" y="3" width="8" height="5" rx="1.5" />
+          <rect x="13" y="10" width="8" height="11" rx="1.5" />
+          <rect x="3" y="13" width="8" height="8" rx="1.5" />
+        </svg>
+      </button>
+
+      <button class="tc-rail-item" data-view="telemetry" data-tooltip="02 // 5G Telemetry &amp; Lab" aria-label="5G Telemetry and Dissection">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M2 12h4l3-7 4 14 3-7h6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <button class="tc-rail-item" data-view="forensics" data-tooltip="03 // Threat Forensics" aria-label="Threat Forensics">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <polygon points="12 3 21 19 3 19" stroke-linejoin="round" />
+          <line x1="12" y1="10" x2="12" y2="14" stroke-linecap="round" />
+          <circle cx="12" cy="16.8" r="0.8" fill="currentColor" />
+        </svg>
+        <span id="rail-badge-findings" class="tc-rail-badge">0</span>
+      </button>
+
+      <button class="tc-rail-item" data-view="timeline" data-tooltip="04 // Timeline &amp; Graph" aria-label="Forensic Timeline and Graph">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="6" cy="6" r="2.5" />
+          <circle cx="18" cy="12" r="2.5" />
+          <circle cx="7" cy="18" r="2.5" />
+          <path d="M8.2 7.2L15.6 10.9M15.6 13.1L9.2 16.8" />
+        </svg>
+      </button>
+
+      <button class="tc-rail-item" data-view="vault" data-tooltip="05 // Evidence Vault &amp; Reports" aria-label="Evidence Vault and Reports">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <path d="M9 10h6M9 14h4" stroke-linecap="round" />
+          <circle cx="17" cy="16" r="1.5" fill="currentColor" />
+        </svg>
+        <span id="rail-badge-vault" class="tc-rail-badge is-zero" style="background:var(--cyan);color:#07090f;">0</span>
+      </button>
+
+      <button class="tc-rail-item" data-view="config" data-tooltip="06 // Engine Configuration" aria-label="Engine Configuration">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <line x1="4" y1="7" x2="20" y2="7" stroke-linecap="round" />
+          <circle cx="9" cy="7" r="2" fill="var(--bg-obsidian)" />
+          <line x1="4" y1="12" x2="20" y2="12" stroke-linecap="round" />
+          <circle cx="15" cy="12" r="2" fill="var(--bg-obsidian)" />
+          <line x1="4" y1="17" x2="20" y2="17" stroke-linecap="round" />
+          <circle cx="11" cy="17" r="2" fill="var(--bg-obsidian)" />
+        </svg>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- EXPANDABLE SPATIAL NAVIGATION DRAWER -->
+  <aside id="tc-drawer" class="tc-drawer" aria-label="Expanded Navigation Drawer">
+    <div class="tc-drawer-inner">
+      <div>
+        <div class="tc-drawer-cat">Intelligence Workspaces</div>
+        <button class="tc-drawer-btn is-active" data-view="overview">
+          <span><span class="tc-drawer-idx">01</span>Signal Overview</span>
+          <span class="tc-drawer-count" id="drw-cnt-pkts">0</span>
+        </button>
+        <button class="tc-drawer-btn" data-view="telemetry">
+          <span><span class="tc-drawer-idx">02</span>5G Telemetry &amp; Lab</span>
+          <span class="tc-drawer-count" id="drw-cnt-5g">0</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="tc-drawer-cat">Forensic Operations</div>
+        <button class="tc-drawer-btn" data-view="forensics">
+          <span><span class="tc-drawer-idx">03</span>Threat Forensics</span>
+          <span class="tc-drawer-count" id="drw-cnt-alerts">0</span>
+        </button>
+        <button class="tc-drawer-btn" data-view="timeline">
+          <span><span class="tc-drawer-idx">04</span>Timeline &amp; Graph</span>
+          <span class="tc-drawer-count" id="drw-cnt-tl">0</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="tc-drawer-cat">Preservation &amp; Engine</div>
+        <button class="tc-drawer-btn" data-view="vault">
+          <span><span class="tc-drawer-idx">05</span>Evidence Vault &amp; Reports</span>
+          <span class="tc-drawer-count" id="drw-cnt-ev">0</span>
+        </button>
+        <button class="tc-drawer-btn" data-view="config">
+          <span><span class="tc-drawer-idx">06</span>Engine Configuration</span>
+          <span class="tc-drawer-count">10</span>
+        </button>
+      </div>
+
+      <div style="border-top:1px solid var(--border-brutal);padding-top:12px;">
+        <div class="tc-drawer-cat">Active Dataset Source</div>
+        <select id="sel-dataset" class="tc-select" aria-label="Dataset Source">
+          <option value="sample_5g_lab">Sample 5G Lab PCAP + Open5GS Log</option>
+          <option value="sample_5g_benign">Sample Benign 5G Baseline PCAP</option>
+          <option value="sample_csv">Sample Synthetic CSVs</option>
+          <option value="custom" disabled>User-Imported Evidence</option>
+        </select>
+      </div>
+
+      <div style="border-top:1px solid var(--border-brutal);padding-top:12px;">
+        <div class="tc-drawer-cat">Case Metadata</div>
+        <label class="tc-field-label" for="inp-case-id">CASE IDENTIFIER</label>
+        <input id="inp-case-id" class="tc-input mono" type="text" value="CASE-5G-001" style="margin-bottom:8px;" />
+        <label class="tc-field-label" for="inp-case-name">INVESTIGATION TITLE</label>
+        <input id="inp-case-name" class="tc-input" type="text" value="5G Eavesdropping Lab Investigation" style="margin-bottom:8px;" />
+        <label class="tc-field-label" for="inp-case-scope">CAPTURE SCOPE</label>
+        <input id="inp-case-scope" class="tc-input" type="text" value="Controlled 5G lab PCAP &amp; core logs" style="margin-bottom:10px;" />
+        <button id="btn-apply-case" class="tc-btn tc-btn-cyan tc-btn-sm" style="width:100%;" type="button">Update Case Context</button>
+      </div>
+
+      <div class="tc-guardrail" style="margin-top:4px;">
+        <strong>Method Boundary:</strong> Deterministic packet metadata &amp; log rules only. Does not decrypt 5G NAS/UP payloads or prove RF eavesdropping.
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="tc-main" id="tc-main">
+
+    <!-- ==================== VIEW 01: SIGNAL OVERVIEW ==================== -->
+    <section id="view-overview" class="tc-view">
+      <div class="tc-view-head">
+        <div>
+          <div class="tc-view-kicker">01 // SPATIAL SIGNAL INTELLIGENCE CENTER</div>
+          <h1 class="tc-view-title">Operational Forensic Overview</h1>
+          <p class="tc-view-sub" id="ov-subtitle">Interactive 5G topology, packet-timing spectrum, heuristic threat telemetry, and correlation overview.</p>
+        </div>
+        <div class="tc-header-actions">
+          <span class="tc-status-pill is-provenance" id="ov-provenance-badge">SYNTHETIC 5G LAB CAPTURE</span>
+          <button class="tc-btn tc-btn-sm" id="btn-open-evidence-jump" type="button">Evidence Vault →</button>
+        </div>
+      </div>
+
+      <!-- Asymmetric Centerpiece: Interactive 5G Topology + Stacked Telemetry KPIs -->
+      <div class="asymmetric-hero">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              Interactive 5G Core &amp; RAN Signal Topology
+              <span class="panel-tag">CLICK NODES TO INSPECT</span>
+            </div>
+            <span class="mono" style="font-size:0.71rem;color:var(--text-secondary);" id="topo-active-node-label">Selected: ALL INTERFACES</span>
+          </div>
+          <div id="topology-container" class="topology-wrap"></div>
+          <div class="waveform-strip">
+            <div class="panel-head" style="margin-bottom:6px;">
+              <div class="panel-title" style="font-size:0.82rem;">Packet-Timing &amp; Byte-Length Spectrum</div>
+              <span class="mono" style="font-size:0.65rem;color:var(--text-muted);">DERIVED FROM CAPTURE TIMESTAMPS &amp; PACKET LENGTHS (NOT RF)</span>
+            </div>
+            <div id="waveform-container"></div>
+          </div>
+        </div>
+
+        <div class="kpi-rail-stack">
+          <div class="kpi-hero-card">
+            <div class="kpi-label">HEURISTIC THREAT LEADS</div>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;">
+              <div class="kpi-val" id="kpi-findings" style="font-size:2.3rem;">0</div>
+              <span id="kpi-high-crit-badge" class="sev-badge sev-high">0 HIGH/CRIT</span>
+            </div>
+            <div class="kpi-sub" id="kpi-findings-sub">Deterministic indicator hits requiring analyst verification</div>
+          </div>
+
+          <div class="kpi-mini-grid">
+            <div class="kpi-chip">
+              <div class="kpi-label">PACKETS ANALYSED</div>
+              <div class="kpi-val" id="kpi-packets">0</div>
+              <div class="kpi-sub" id="kpi-endpoints">0 unique endpoints</div>
+            </div>
+            <div class="kpi-chip">
+              <div class="kpi-label">5G PROTOCOL SHARE</div>
+              <div class="kpi-val" id="kpi-5g-share" style="color:var(--cyan);">0%</div>
+              <div class="kpi-sub" id="kpi-5g-msgs">0 dissected 5G msgs</div>
+            </div>
+            <div class="kpi-chip">
+              <div class="kpi-label">IMPORTED LOGS</div>
+              <div class="kpi-val" id="kpi-events" style="color:var(--lavender);">0</div>
+              <div class="kpi-sub">UTC normalised records</div>
+            </div>
+            <div class="kpi-chip">
+              <div class="kpi-label">EVIDENCE VAULT</div>
+              <div class="kpi-val" id="kpi-vault" style="color:var(--emerald);">0/0</div>
+              <div class="kpi-sub">SHA-256 verified files</div>
+            </div>
+          </div>
+
+          <!-- Interactive Node Drill-down Inspector -->
+          <div class="glass-panel" style="flex:1;">
+            <div class="panel-head" style="margin-bottom:8px;">
+              <div class="panel-title" style="font-size:0.86rem;">Interface Telemetry Inspector</div>
+              <span class="panel-tag" id="insp-node-tag">N2 / N3</span>
+            </div>
+            <div id="topo-inspector-body" style="font-size:0.79rem;color:var(--text-secondary);line-height:1.5;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Asymmetric Analytics Row: Traffic+Alerts Timeline & Severity Donut -->
+      <div class="asymmetric-split-2">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Packet Activity &amp; Alert Triggers Over Time</div>
+            <span class="panel-tag">UTC TIMELINE</span>
+          </div>
+          <div id="chart-ov-timeline" class="echart-box"></div>
+        </div>
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Severity &amp; Rule Distribution</div>
+            <span class="panel-tag">DETERMINISTIC</span>
+          </div>
+          <div id="chart-ov-severity" class="echart-box"></div>
+        </div>
+      </div>
+
+      <!-- Endpoint Sankey + Correlated Incidents -->
+      <div class="asymmetric-split-2">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Source → Protocol → Destination Flow Graph</div>
+            <span class="panel-tag">TOP FLOWS</span>
+          </div>
+          <div id="chart-ov-sankey" class="echart-box"></div>
+        </div>
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Correlated Multi-Event Incidents</div>
+            <span class="panel-tag" id="ov-corr-count">0 CLUSTERS</span>
+          </div>
+          <div id="ov-incidents-container" class="tc-table-wrap" style="max-height:290px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 02: 5G TELEMETRY & LAB ==================== -->
+    <section id="view-telemetry" class="tc-view hidden">
+      <div class="tc-view-head">
+        <div>
+          <div class="tc-view-kicker">02 // PROTOCOL DISSECTION &amp; SIMULATION LAB</div>
+          <h1 class="tc-view-title">5G Telemetry, Tunnels &amp; Signalling</h1>
+          <p class="tc-view-sub">Deep protocol visibility across Generic IP, GTP-U (UDP 2152), SCTP, NGAP (N2), NAS-5GS, and Open5GS/UERANSIM lab templates.</p>
+        </div>
+        <div class="tc-header-actions">
+          <a class="tc-btn tc-btn-sm" href="/api/export/csv/traffic">Export Traffic CSV</a>
+        </div>
+      </div>
+
+      <div class="tc-tabs" role="tablist">
+        <button class="tc-tab-btn is-active" data-tel-tab="matrix">Traffic Matrix</button>
+        <button class="tc-tab-btn" data-tel-tab="gtpu">GTP-U Tunnels (N3)</button>
+        <button class="tc-tab-btn" data-tel-tab="signalling">N2 / NAS-5GS Signalling</button>
+        <button class="tc-tab-btn" data-tel-tab="lab">Open5GS &amp; UERANSIM Lab</button>
+      </div>
+
+      <!-- Sub-tab: Traffic Matrix -->
+      <div id="tel-pane-matrix" class="tel-pane">
+        <div class="grid-2">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div class="panel-title">Source Endpoint × Protocol Matrix</div>
+              <span class="panel-tag">HEATMAP</span>
+            </div>
+            <div id="chart-tel-heatmap" class="echart-box"></div>
+          </div>
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div class="panel-title">Packet Byte-Length Spectrum vs. NET-003 MTU Limit</div>
+              <span class="panel-tag">SIZE DISTRIBUTION</span>
+            </div>
+            <div id="chart-tel-sizes" class="echart-box"></div>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Captured Packet Metadata Ledger</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="flt-tel-proto" class="tc-select" style="width:140px;">
+                <option value="ALL">All Protocols</option>
+              </select>
+              <input id="flt-tel-ip" class="tc-input mono" type="text" placeholder="Filter IP or port..." style="width:200px;" />
+            </div>
+          </div>
+          <div id="tel-traffic-table" class="tc-table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Sub-tab: GTP-U -->
+      <div id="tel-pane-gtpu" class="tel-pane hidden">
+        <div class="kpi-mini-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px;" id="gtpu-kpis"></div>
+        <div class="asymmetric-split-2">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div class="panel-title">GTP-U TEID Activity &amp; Zero-TEID / Malformed Flags</div>
+              <span class="panel-tag">UDP 2152</span>
+            </div>
+            <div id="chart-gtpu-teids" class="echart-box"></div>
+          </div>
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div class="panel-title">Observed Tunnel Endpoints</div>
+              <span class="panel-tag">N3 TUNNELS</span>
+            </div>
+            <div id="gtpu-endpoints-table" class="tc-table-wrap" style="max-height:290px;"></div>
+          </div>
+        </div>
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">GTP-U Header &amp; Inner-IP Metadata</div>
+          </div>
+          <div id="gtpu-packets-table" class="tc-table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Signalling -->
+      <div id="tel-pane-signalling" class="tel-pane hidden">
+        <div class="kpi-mini-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px;" id="sig-kpis"></div>
+        <div class="glass-panel" style="margin-bottom:16px;">
+          <div class="panel-head">
+            <div class="panel-title">NGAP Control-Plane Procedures (N2)</div>
+            <span class="panel-tag">TSHARK / PPID=60</span>
+          </div>
+          <div id="sig-ngap-table" class="tc-table-wrap"></div>
+        </div>
+        <div class="grid-2">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div class="panel-title">SCTP Associations &amp; ABORT Tracker</div>
+            </div>
+            <div id="sig-sctp-table" class="tc-table-wrap"></div>
+          </div>
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div class="panel-title">Observable NAS-5GS Metadata</div>
+              <span class="panel-tag">NO DECRYPTION</span>
+            </div>
+            <div id="sig-nas-table" class="tc-table-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Open5GS & UERANSIM Lab -->
+      <div id="tel-pane-lab" class="tel-pane hidden">
+        <div class="glass-panel" style="margin-bottom:16px;">
+          <div class="panel-head">
+            <div class="panel-title">Open5GS + UERANSIM Lab Integration Status</div>
+            <span class="sev-badge sev-high">HOST PREREQUISITE: WSL2 / LINUX</span>
+          </div>
+          <p style="font-size:0.83rem;color:var(--text-secondary);margin:0 0 10px 0;" id="lab-status-copy"></p>
+          <div class="tc-guardrail" style="margin-top:8px;">
+            <strong>Honest Limitation:</strong> Live Open5GS and UERANSIM execution requires Linux or WSL2. On a Windows host without WSL2/Docker, runtime simulation is unavailable locally; YAML templates, provisioning scripts, and <code>tshark</code> capture scripts are inspected below for reproducible Linux deployment.
+          </div>
+        </div>
+        <div class="grid-2" id="lab-configs-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 03: THREAT FORENSICS ==================== -->
+    <section id="view-forensics" class="tc-view hidden">
+      <div class="tc-view-head">
+        <div>
+          <div class="tc-view-kicker">03 // DETERMINISTIC RULE ENGINE</div>
+          <h1 class="tc-view-title">Threat Indicators &amp; Findings</h1>
+          <p class="tc-view-sub">Explainable network &amp; 5G protocol indicators. Click any finding row to inspect trigger thresholds, references, and false-positive guidance.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Triggered Rule Breakdown</div>
+            <span class="panel-tag">10 RULES EVALUATED</span>
+          </div>
+          <div id="chart-for-rules" class="echart-box"></div>
+        </div>
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Classification Boundary</div>
+            <span class="panel-tag">CAPTURE VISIBILITY</span>
+          </div>
+          <div id="chart-for-class" class="echart-box"></div>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="panel-head" style="flex-wrap:wrap;">
+          <div class="panel-title">Detection Findings Ledger (Click row to open Investigation Modal)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="flt-for-sev" class="tc-select" style="width:140px;">
+              <option value="ALL">All Severities</option>
+              <option value="critical">CRITICAL</option>
+              <option value="high">HIGH</option>
+              <option value="medium">MEDIUM</option>
+              <option value="low">LOW</option>
+            </select>
+            <input id="flt-for-q" class="tc-input mono" type="text" placeholder="Filter rule, source, text..." style="width:220px;" />
+          </div>
+        </div>
+        <div id="findings-table-wrap" class="tc-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 04: TIMELINE & GRAPH ==================== -->
+    <section id="view-timeline" class="tc-view hidden">
+      <div class="tc-view-head">
+        <div>
+          <div class="tc-view-kicker">04 // CHRONOLOGICAL RECONSTRUCTION &amp; CORRELATION</div>
+          <h1 class="tc-view-title">Forensic Timeline &amp; Relationship Graph</h1>
+          <p class="tc-view-sub">Interactive relationship mapping between Evidence Files, Protocols, Rules, and Incidents alongside a UTC-ordered event swimlane.</p>
+        </div>
+        <div class="tc-header-actions">
+          <a class="tc-btn tc-btn-sm" href="/api/export/csv/timeline">Export Timeline CSV</a>
+        </div>
+      </div>
+
+      <div class="asymmetric-split-2">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Forensic Evidence Relationship Graph</div>
+            <span class="panel-tag">EVIDENCE → PROTOCOL → RULE</span>
+          </div>
+          <div id="chart-tl-graph" class="echart-box-tall"></div>
+        </div>
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">UTC Chronological Swimlane</div>
+            <span class="panel-tag">FACTS VS. ALERTS</span>
+          </div>
+          <div id="chart-tl-swimlane" class="echart-box-tall"></div>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="panel-head">
+          <div class="panel-title">Chronological Event Timeline</div>
+          <select id="flt-tl-kind" class="tc-select" style="width:190px;">
+            <option value="ALL">All Event Kinds</option>
+            <option value="network_packet">network_packet</option>
+            <option value="ngap_signalling">ngap_signalling</option>
+            <option value="nas_signalling">nas_signalling</option>
+            <option value="system_log">system_log</option>
+            <option value="finding">finding</option>
+          </select>
+        </div>
+        <div id="timeline-table-wrap" class="tc-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 05: EVIDENCE VAULT & REPORTS ==================== -->
+    <section id="view-vault" class="tc-view hidden">
+      <div class="tc-view-head">
+        <div>
+          <div class="tc-view-kicker">05 // DIGITAL FORENSIC PRESERVATION &amp; DOSSIERS</div>
+          <h1 class="tc-view-title">Evidence Vault, Integrity &amp; Reports</h1>
+          <p class="tc-view-sub">Acquire and preserve raw PCAP/CSV/log artifacts with immutable SHA-256 verification and export reproducible PDF, HTML, and JSON reports.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Upload / Preservation Zone -->
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Evidence Acquisition &amp; Preservation</div>
+            <span class="panel-tag">SHA-256 DEDUP</span>
+          </div>
+          <div id="dropzone" class="tc-dropzone">
+            <div style="font-weight:600;margin-bottom:6px;">Upload Lab Captures or Service Logs</div>
+            <div style="font-size:0.77rem;color:var(--text-secondary);margin-bottom:12px;">
+              Originals are copied to <code>evidence/preserved/</code> without overwriting existing acquisitions.
+            </div>
+            <div class="grid-2" style="text-align:left;gap:10px;margin-bottom:10px;">
+              <div>
+                <label class="tc-field-label" for="up-pcap">PCAP / PCAPNG</label>
+                <input id="up-pcap" class="tc-input" type="file" accept=".pcap,.pcapng" />
+              </div>
+              <div>
+                <label class="tc-field-label" for="up-log">OPEN5GS / UERANSIM .LOG</label>
+                <input id="up-log" class="tc-input" type="file" accept=".log,.txt" />
+              </div>
+              <div>
+                <label class="tc-field-label" for="up-tcsv">TRAFFIC METADATA CSV</label>
+                <input id="up-tcsv" class="tc-input" type="file" accept=".csv" />
+              </div>
+              <div>
+                <label class="tc-field-label" for="up-ecsv">EVENT LOG CSV</label>
+                <input id="up-ecsv" class="tc-input" type="file" accept=".csv" />
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <label style="font-size:0.78rem;color:var(--text-secondary);display:flex;align-items:center;gap:6px;">
+                <input id="up-preserve" type="checkbox" checked /> Preserve immutable copy in evidence vault
+              </label>
+              <button id="btn-upload-submit" class="tc-btn tc-btn-primary" type="button">Ingest &amp; Analyse Evidence</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Investigation Report Compiler -->
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Investigation Dossier Compiler</div>
+            <span class="panel-tag">PDF · HTML · JSON</span>
+          </div>
+          <label class="tc-field-label" for="inp-analyst-notes">ANALYST INTERPRETATION &amp; LIMITATIONS NOTES</label>
+          <textarea id="inp-analyst-notes" class="tc-textarea" rows="5" placeholder="Document lab test conditions, corroborating logs, and false-positive notes..."></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <button id="btn-compile-reports" class="tc-btn tc-btn-primary" type="button">Compile PDF, HTML &amp; JSON</button>
+            <div id="report-download-links" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+          <div class="tc-guardrail" style="margin-top:12px;">
+            SHA-256 verification confirms file integrity post-acquisition; it does not replace complete legal chain-of-custody documentation.
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="margin-bottom:16px;">
+        <div class="panel-head">
+          <div class="panel-title">Evidence Manifest &amp; Live Integrity Audit</div>
+          <button id="btn-verify-all" class="tc-btn tc-btn-cyan tc-btn-sm" type="button">Verify All SHA-256 Hashes</button>
+        </div>
+        <div id="vault-manifest-table" class="tc-table-wrap"></div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="panel-head">
+          <div class="panel-title">Reproducible Analysis Run History</div>
+          <span class="panel-tag">reports/history.json</span>
+        </div>
+        <div id="vault-history-table" class="tc-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 06: ENGINE CONFIGURATION ==================== -->
+    <section id="view-config" class="tc-view hidden">
+      <div class="tc-view-head">
+        <div>
+          <div class="tc-view-kicker">06 // DETERMINISTIC THRESHOLDS &amp; DIAGNOSTICS</div>
+          <h1 class="tc-view-title">Engine Configuration &amp; System Health</h1>
+          <p class="tc-view-sub">Tune rule thresholds in <code>config/default_config.json</code> and verify local dissector capabilities.</p>
+        </div>
+      </div>
+
+      <div class="asymmetric-split-2">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">Rule Threshold Configuration</div>
+            <span class="panel-tag">RE-EVALUATES ON SAVE</span>
+          </div>
+          <div class="grid-2" id="cfg-form-grid">
+            <div>
+              <label class="tc-field-label" for="cfg-syn">NET-001 · SYN BURST THRESHOLD</label>
+              <input id="cfg-syn" class="tc-input mono" type="number" min="2" max="1000" />
+            </div>
+            <div>
+              <label class="tc-field-label" for="cfg-mtu">NET-003 · NEAR-MTU BYTES</label>
+              <input id="cfg-mtu" class="tc-input mono" type="number" min="500" max="9000" />
+            </div>
+            <div>
+              <label class="tc-field-label" for="cfg-large">NET-003 · MIN LARGE PACKETS</label>
+              <input id="cfg-large" class="tc-input mono" type="number" min="2" max="1000" />
+            </div>
+            <div>
+              <label class="tc-field-label" for="cfg-teid">5G-002 · UNIQUE TEID THRESHOLD</label>
+              <input id="cfg-teid" class="tc-input mono" type="number" min="2" max="500" />
+            </div>
+            <div>
+              <label class="tc-field-label" for="cfg-abort">5G-003 · SCTP ABORT THRESHOLD</label>
+              <input id="cfg-abort" class="tc-input mono" type="number" min="1" max="100" />
+            </div>
+            <div>
+              <label class="tc-field-label" for="cfg-ngap">5G-004 · NGAP ERROR THRESHOLD</label>
+              <input id="cfg-ngap" class="tc-input mono" type="number" min="1" max="100" />
+            </div>
+            <div>
+              <label class="tc-field-label" for="cfg-nas">5G-005 · NAS AUTH FAILURE THRESHOLD</label>
+              <input id="cfg-nas" class="tc-input mono" type="number" min="1" max="100" />
+            </div>
+            <div>
+              <label class="tc-field-label" for="cfg-corr">CORRELATION WINDOW (SECONDS)</label>
+              <input id="cfg-corr" class="tc-input mono" type="number" min="5" max="3600" />
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:10px;">
+            <label style="font-size:0.80rem;color:var(--text-secondary);display:flex;align-items:center;gap:6px;">
+              <input id="cfg-persrc" type="checkbox" /> NET-003 evaluate per source IP
+            </label>
+            <button id="btn-cfg-review" class="tc-btn tc-btn-primary" type="button">Review &amp; Save Thresholds</button>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="panel-head">
+            <div class="panel-title">System Health &amp; Dissector Diagnostics</div>
+            <span class="panel-tag">ENVIRONMENT</span>
+          </div>
+          <div id="cfg-diagnostics-body" style="display:flex;flex-direction:column;gap:10px;font-size:0.81rem;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS: FINDING INSPECTOR, SEARCH PALETTE, CONFIRMATION ==================== -->
+  <div id="modal-finding" class="tc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mf-title">
+    <div class="tc-modal">
+      <div class="panel-head" style="border-bottom:1px solid var(--border-brutal);padding-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="mf-sev" class="sev-badge sev-high">HIGH</span>
+          <span id="mf-rule" class="panel-tag">NET-001</span>
+          <span id="mf-conf" class="panel-tag">CONFIDENCE: MEDIUM</span>
+        </div>
+        <button class="tc-btn tc-btn-sm" id="mf-close" type="button">Close ✕</button>
+      </div>
+      <h2 id="mf-title" style="font-family:var(--font-display);margin:12px 0 6px 0;font-size:1.25rem;"></h2>
+      <p id="mf-desc" style="color:var(--text-secondary);font-size:0.86rem;margin:0 0 14px 0;"></p>
+      <div class="grid-2" id="mf-meta-grid" style="gap:10px;margin-bottom:14px;"></div>
+      <div class="glass-panel" style="padding:12px 14px;margin-bottom:10px;">
+        <div class="kpi-label" style="margin-bottom:4px;">INVESTIGATIVE RATIONALE</div>
+        <div id="mf-rationale" style="font-size:0.82rem;color:var(--text-frost);"></div>
+      </div>
+      <div class="glass-panel" style="padding:12px 14px;margin-bottom:10px;">
+        <div class="kpi-label" style="margin-bottom:4px;">FALSE-POSITIVE CONSIDERATIONS</div>
+        <div id="mf-fp" style="font-size:0.82rem;color:var(--text-secondary);"></div>
+      </div>
+      <div class="tc-guardrail" id="mf-limits" style="margin-top:0;"></div>
+    </div>
+  </div>
+
+  <div id="modal-search" class="tc-modal-backdrop" role="dialog" aria-modal="true" aria-label="Cross-Artifact Search">
+    <div class="tc-modal">
+      <div class="panel-head">
+        <div class="panel-title">Global Cross-Artifact Search <span class="panel-tag">PACKETS · FINDINGS · LOGS · TEIDS</span></div>
+        <button class="tc-btn tc-btn-sm" id="ms-close" type="button">Esc ✕</button>
+      </div>
+      <input id="ms-input" class="tc-input mono" type="text" placeholder="Type IP (10.20.0.99), TEID (0x00000000), Rule ID (5G-001), or keyword..." style="margin-bottom:12px;" />
+      <div id="ms-results" style="max-height:55vh;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="modal-confirm-cfg" class="tc-modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Configuration Update">
+    <div class="tc-modal" style="max-width:520px;">
+      <div class="panel-head">
+        <div class="panel-title">Confirm Threshold Changes</div>
+        <button class="tc-btn tc-btn-sm" id="mc-close" type="button">Cancel</button>
+      </div>
+      <div id="mc-diff" style="margin-bottom:14px;font-size:0.81rem;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="tc-btn" id="mc-cancel" type="button">Cancel</button>
+        <button class="tc-btn tc-btn-primary" id="mc-apply" type="button">Apply &amp; Re-Evaluate</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tc-toasts" class="tc-toast-stack" aria-live="polite"></div>
+
+  <script src="/assets/topology.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

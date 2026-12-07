@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.streamlit/secrets.toml
+evidence/preserved/
+evidence/manifest.json
+reports/*.pdf
+reports/*.html
+reports/*.json
+*.zip

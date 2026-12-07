@@ -1,0 +1,5 @@
+timestamp,source,event_type,severity,description,evidence_file
+2026-10-14T09:00:00Z,lab-core,baseline,low,UE registered successfully in simulated lab,open5gs-amf.log
+2026-10-14T09:00:08Z,lab-router,network-observation,medium,Unexpected burst of connection probes from test host,router.log
+2026-10-14T09:00:22Z,lab-core,authentication,high,Authentication failure observed during controlled test,open5gs-amf.log
+2026-10-14T09:00:25Z,lab-analyst,scenario-note,medium,Simulated suspicious scenario documented for demonstration only,scenario-notes.txt

@@ -1,0 +1,15 @@
+# Sample Open5GS UPF configuration for isolated lab
+logger:
+  file:
+    path: /var/log/open5gs/upf.log
+upf:
+  pfcp:
+    server:
+      - address: 127.0.0.7
+  gtpu:
+    server:
+      - address: 127.0.0.7
+        port: 2152
+  session:
+    - subnet: 10.45.0.0/16
+      dev: ogstun

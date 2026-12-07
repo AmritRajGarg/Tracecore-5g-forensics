@@ -1,0 +1,47 @@
+{
+  "tshark_paths": [
+    "tshark",
+    "C:\\Program Files\\Wireshark\\tshark.exe",
+    "C:\\Program Files (x86)\\Wireshark\\tshark.exe",
+    "/usr/bin/tshark",
+    "/usr/local/bin/tshark"
+  ],
+  "detection": {
+    "net_001_syn_threshold": 8,
+    "net_002_watched_ports": {
+      "21": "FTP",
+      "23": "Telnet",
+      "80": "HTTP",
+      "8080": "HTTP-alt",
+      "3389": "RDP"
+    },
+    "net_003_min_large_packets": 10,
+    "net_003_mtu_threshold": 1400,
+    "net_003_per_source": true,
+    "log_001_keywords": [
+      "rogue",
+      "imsi catcher",
+      "downgrade",
+      "unauthorised",
+      "unauthorized",
+      "authentication failure",
+      "integrity failure",
+      "unexpected gnb",
+      "suci",
+      "null cipher",
+      "nea0",
+      "nia0"
+    ],
+    "fiveg_001_gtpu_zero_teid_alert": true,
+    "fiveg_002_gtpu_unique_teid_threshold": 5,
+    "fiveg_003_sctp_abort_threshold": 3,
+    "fiveg_004_ngap_error_threshold": 2,
+    "fiveg_005_nas_auth_failure_threshold": 2,
+    "fiveg_006_cleartext_identity_alert": true,
+    "correlation_window_seconds": 60
+  },
+  "evidence": {
+    "preserve_dir": "evidence",
+    "reports_dir": "reports"
+  }
+}
